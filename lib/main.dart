@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'config/supabase_config.dart';
+import 'providers/auth_provider.dart';
+import 'screens/auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,26 +21,61 @@ Future<void> main() async {
         '--dart-define=SUPABASE_URL=... dan --dart-define=SUPABASE_ANON_KEY=...';
   }
 
-  runApp(SigapKampusApp(supabaseInitError: supabaseInitError));
+  runApp(
+    SigapKampusApp(
+      supabaseInitError: supabaseInitError,
+      enableAuthFlow: true,
+    ),
+  );
 }
 
 /// Root widget aplikasi SIGAP Kampus.
 class SigapKampusApp extends StatelessWidget {
-  const SigapKampusApp({super.key, this.supabaseInitError});
+  const SigapKampusApp({
+    super.key,
+    this.supabaseInitError,
+    this.authProvider,
+    this.enableAuthFlow = false,
+  });
 
   final String? supabaseInitError;
+  final AuthProvider? authProvider;
+  final bool enableAuthFlow;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    final app = MaterialApp(
       title: 'SIGAP Kampus',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1565C0)),
         useMaterial3: true,
       ),
-      home: _BootstrapScreen(supabaseInitError: supabaseInitError),
+      home: _buildHome(),
     );
+
+    if (supabaseInitError != null || (!enableAuthFlow && authProvider == null)) {
+      return app;
+    }
+
+    return MultiProvider(
+      providers: [
+        if (authProvider != null)
+          ChangeNotifierProvider<AuthProvider>.value(value: authProvider!)
+        else
+          ChangeNotifierProvider<AuthProvider>(
+            create: (_) => AuthProvider()..initialize(),
+          ),
+      ],
+      child: app,
+    );
+  }
+
+  Widget _buildHome() {
+    if (supabaseInitError != null || (!enableAuthFlow && authProvider == null)) {
+      return _BootstrapScreen(supabaseInitError: supabaseInitError);
+    }
+    return const AuthGate();
   }
 }
 
