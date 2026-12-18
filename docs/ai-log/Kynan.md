@@ -17,3 +17,12 @@
   - Memperbarui `lib/main.dart` (`SigapKampusApp`) untuk membungkus aplikasi dengan `MultiProvider` (`AuthProvider`) dan menampilkan `AuthGate` saat inisialisasi Supabase berhasil.
   - Menulis widget test di `test/auth_screen_test.dart` (8 skenario) serta memverifikasi `flutter analyze` (`No issues found!`) dan `flutter test` (`37/37` test lulus).
 - **Verifikasi Mahasiswa:** [diisi mahasiswa setelah cek di HP & paham kodenya]
+
+
+## 2026-12-18 — T05
+- **Prompt Asli:** `@[c:\Users\komang kynan\Downloads\sigap-kampus-main\sigap-kampus-main\sigap-kampus] Kerjakan T05 sesuai docs/TASKS.md, docs/ARCHITECTURE.md, dan AGENTS.md. Hanya ubah file yang diizinkan di T05. Tulis unit test bila relevan, jalankan flutter analyze dan flutter test, lalu otomatis catat ke docs/ai-log/Kynan.md. Jelaskan singkat alur kodenya agar saya paham.`
+- **Tindakan Agen:**
+  - Membuat `lib/repositories/report_repository.dart` (`ReportRepository`, `ReportRemoteDataSource`, dan `ReportFailureException`) untuk mengambil semua laporan beserta join `profiles(full_name)`, mengunggah foto ke bucket `report-photos` (`<user_id>/<timestamp>.jpg`), CRUD laporan `pelapor` (`createReport`, `updateReportByPelapor`, `deleteReport` + pembersihan foto best-effort), dan tindak lanjut `petugas` (`updateReportStatusByPetugas` dengan validasi status & `admin_note` wajib isi).
+  - Menulis unit test di `test/report_repository_test.dart` menggunakan `FakeReportRemoteDataSource` (19 skenario untuk query/mapping `ReportModel`, upload foto, validasi field/kategori/`admin_note`, payload RLS, serta error handling `PostgrestException`/`StorageException`).
+  - Memverifikasi `flutter analyze` (`No issues found!`) dan `flutter test` (`56/56` test lulus, termasuk 19 test baru di `test/report_repository_test.dart`).
+- **Verifikasi Mahasiswa:** [diisi mahasiswa setelah cek di HP & paham kodenya]
