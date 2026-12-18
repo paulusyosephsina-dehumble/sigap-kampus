@@ -1,30 +1,60 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:sigap_kampus/config/supabase_config.dart';
 import 'package:sigap_kampus/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('SupabaseConfig', () {
+    test('hasCredentials memvalidasi URL dan anon key tidak boleh kosong', () {
+      expect(
+        SupabaseConfig.hasCredentials(url: '', anonKey: 'dummy-key'),
+        isFalse,
+      );
+      expect(
+        SupabaseConfig.hasCredentials(
+          url: 'https://example.supabase.co',
+          anonKey: '   ',
+        ),
+        isFalse,
+      );
+      expect(
+        SupabaseConfig.hasCredentials(
+          url: 'https://example.supabase.co',
+          anonKey: 'dummy-anon-key',
+        ),
+        isTrue,
+      );
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('initialize melempar StateError saat --dart-define belum disetel', () {
+      if (!SupabaseConfig.isConfigured) {
+        expect(SupabaseConfig.initialize(), throwsA(isA<StateError>()));
+      }
+    });
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  group('SigapKampusApp', () {
+    testWidgets('menampilkan status siap saat inisialisasi berhasil', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(const SigapKampusApp());
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+      expect(find.text('SIGAP Kampus'), findsOneWidget);
+      expect(find.text('SIGAP Kampus siap digunakan'), findsOneWidget);
+      expect(find.byIcon(Icons.cloud_done_outlined), findsOneWidget);
+    });
+
+    testWidgets('menampilkan pesan error saat kredensial belum dikonfigurasi', (
+      WidgetTester tester,
+    ) async {
+      const errorMessage = 'Kredensial Supabase belum disetel.';
+      await tester.pumpWidget(
+        const SigapKampusApp(supabaseInitError: errorMessage),
+      );
+
+      expect(find.text('Konfigurasi Supabase Diperlukan'), findsOneWidget);
+      expect(find.text(errorMessage), findsOneWidget);
+      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+    });
   });
 }
