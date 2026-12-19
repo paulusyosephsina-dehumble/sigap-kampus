@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../models/report_model.dart';
 import '../models/user_profile.dart';
 import '../providers/auth_provider.dart';
+import '../providers/draft_provider.dart';
+import 'draft_list_screen.dart';
 import 'home_screen.dart';
 
 /// Shell navigasi utama berbasis role (`pelapor` vs `petugas`).
@@ -15,7 +17,7 @@ class MainShell extends StatefulWidget {
     this.profileScreen,
     this.onCreateReport,
     this.onReportTap,
-    this.draftBadgeCount = 0,
+    this.draftBadgeCount,
   });
 
   final UserProfile user;
@@ -23,7 +25,7 @@ class MainShell extends StatefulWidget {
   final Widget? profileScreen;
   final VoidCallback? onCreateReport;
   final ValueChanged<ReportModel>? onReportTap;
-  final int draftBadgeCount;
+  final int? draftBadgeCount;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -33,8 +35,60 @@ class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _scheduleLoadDrafts();
+  }
+
+  @override
+  void didUpdateWidget(covariant MainShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user.id != widget.user.id ||
+        oldWidget.user.role != widget.user.role) {
+      _scheduleLoadDrafts();
+    }
+  }
+
+  void _scheduleLoadDrafts() {
+    if (!widget.user.isPelapor) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final draftProvider = _readDraftProvider();
+      if (draftProvider == null) return;
+      if (draftProvider.activeUserId != widget.user.id &&
+          !draftProvider.isLoading) {
+        draftProvider.loadDrafts(widget.user.id);
+      }
+    });
+  }
+
+  DraftProvider? _readDraftProvider() {
+    try {
+      return context.read<DraftProvider>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  DraftProvider? _watchDraftProvider() {
+    try {
+      return context.watch<DraftProvider>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isPelapor = widget.user.isPelapor;
+    final draftProvider = isPelapor ? _watchDraftProvider() : null;
+    final activeDraftCount =
+        draftProvider != null && draftProvider.activeUserId == widget.user.id
+            ? draftProvider.drafts
+                .where((item) => item.userId == widget.user.id)
+                .length
+            : 0;
+    final resolvedBadgeCount = widget.draftBadgeCount ?? activeDraftCount;
 
     final pages = <Widget>[
       HomeScreen(
@@ -42,7 +96,11 @@ class _MainShellState extends State<MainShell> {
         onCreateReport: widget.onCreateReport,
         onReportTap: widget.onReportTap,
       ),
-      if (isPelapor) widget.draftScreen ?? const _DraftPlaceholderScreen(),
+      if (isPelapor)
+        widget.draftScreen ??
+            (draftProvider != null
+                ? DraftListScreen(user: widget.user)
+                : const _DraftPlaceholderScreen()),
       widget.profileScreen ?? _ProfilePlaceholderScreen(user: widget.user),
     ];
 
@@ -54,8 +112,8 @@ class _MainShellState extends State<MainShell> {
       ),
       if (isPelapor)
         BottomNavigationBarItem(
-          icon: _buildDraftIcon(Icons.drafts_outlined),
-          activeIcon: _buildDraftIcon(Icons.drafts),
+          icon: _buildDraftIcon(Icons.drafts_outlined, resolvedBadgeCount),
+          activeIcon: _buildDraftIcon(Icons.drafts, resolvedBadgeCount),
           label: 'Draft Lokal',
         ),
       const BottomNavigationBarItem(
@@ -85,13 +143,13 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
-  Widget _buildDraftIcon(IconData iconData) {
+  Widget _buildDraftIcon(IconData iconData, int badgeCount) {
     final icon = Icon(iconData);
-    if (widget.draftBadgeCount <= 0) {
+    if (badgeCount <= 0) {
       return icon;
     }
     return Badge.count(
-      count: widget.draftBadgeCount,
+      count: badgeCount,
       child: icon,
     );
   }
