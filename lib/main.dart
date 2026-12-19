@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'config/supabase_config.dart';
 import 'providers/auth_provider.dart';
+import 'providers/draft_provider.dart';
 import 'providers/report_provider.dart';
 import 'screens/auth_gate.dart';
 
@@ -37,12 +38,14 @@ class SigapKampusApp extends StatelessWidget {
     this.supabaseInitError,
     this.authProvider,
     this.reportProvider,
+    this.draftProvider,
     this.enableAuthFlow = false,
   });
 
   final String? supabaseInitError;
   final AuthProvider? authProvider;
   final ReportProvider? reportProvider;
+  final DraftProvider? draftProvider;
   final bool enableAuthFlow;
 
   @override
@@ -74,6 +77,12 @@ class SigapKampusApp extends StatelessWidget {
         else
           ChangeNotifierProvider<ReportProvider>(
             create: (_) => ReportProvider(),
+          ),
+        if (draftProvider != null)
+          ChangeNotifierProvider<DraftProvider>.value(value: draftProvider!)
+        else
+          ChangeNotifierProvider<DraftProvider>(
+            create: (_) => DraftProvider(),
           ),
       ],
       child: app,
