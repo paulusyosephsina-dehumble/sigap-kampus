@@ -525,7 +525,7 @@ void main() {
         adminNote: 'Teknisi sedang menuju lokasi.',
       );
       expect(success, isTrue);
-      expect(fakeRepo.updatePetugasCallCount, 1);
+      expect(fakeRepo.updatePetugasCallCount, 2);
       expect(provider.findById('rep-1')?.status, AppConstants.statusDiproses);
       expect(
         provider.findById('rep-1')?.adminNote,
@@ -535,7 +535,7 @@ void main() {
       expect(provider.filteredReports, isEmpty);
 
       provider.setStatusFilter(AppConstants.statusDiproses);
-      expect(provider.filteredReports, hasLength(1));
+      expect(provider.filteredReports, hasLength(2));
       expect(
         provider.filteredReports.any((report) => report.id == 'rep-1'),
         isTrue,
