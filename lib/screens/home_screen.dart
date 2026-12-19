@@ -5,6 +5,7 @@ import '../core/app_constants.dart';
 import '../models/report_model.dart';
 import '../models/user_profile.dart';
 import '../providers/report_provider.dart';
+import 'report_form_screen.dart';
 
 /// Halaman Beranda yang menampilkan seluruh laporan kampus, pencarian, dan filter status.
 class HomeScreen extends StatefulWidget {
@@ -60,13 +61,11 @@ class _HomeScreenState extends State<HomeScreen> {
       widget.onCreateReport!();
       return;
     }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Form Buat Laporan akan tersedia pada tahap berikutnya.'),
-        ),
-      );
+    Navigator.of(context).push(
+      MaterialPageRoute<bool>(
+        builder: (_) => ReportFormScreen(user: widget.user),
+      ),
+    );
   }
 
   void _handleReportTap(ReportModel report) {
