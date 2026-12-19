@@ -534,6 +534,11 @@ void main() {
       await tester.tap(find.widgetWithText(OutlinedButton, 'Keluar'));
       await tester.pumpAndSettle();
 
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Keluar dari Akun?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
+      await tester.pumpAndSettle();
+
       expect(fakeAuthRepo.logoutCallCount, 1);
       expect(find.byType(AuthScreen), findsOneWidget);
     });

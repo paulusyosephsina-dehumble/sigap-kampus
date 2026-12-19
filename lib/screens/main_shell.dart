@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/report_model.dart';
 import '../models/user_profile.dart';
-feat/ocepz
-
-import '../providers/auth_provider.dart';
 import '../providers/draft_provider.dart';
 import 'draft_list_screen.dart';
- main
 import 'home_screen.dart';
 import 'profile_about_screen.dart';
 
@@ -99,17 +96,12 @@ class _MainShellState extends State<MainShell> {
         onCreateReport: widget.onCreateReport,
         onReportTap: widget.onReportTap,
       ),
-feat/ocepz
-      if (isPelapor) widget.draftScreen ?? const _DraftPlaceholderScreen(),
-      widget.profileScreen ?? ProfileAboutScreen(user: widget.user),
-
       if (isPelapor)
         widget.draftScreen ??
             (draftProvider != null
                 ? DraftListScreen(user: widget.user)
                 : const _DraftPlaceholderScreen()),
-      widget.profileScreen ?? _ProfilePlaceholderScreen(user: widget.user),
-   main
+      widget.profileScreen ?? ProfileAboutScreen(user: widget.user),
     ];
 
     final navItems = <BottomNavigationBarItem>[

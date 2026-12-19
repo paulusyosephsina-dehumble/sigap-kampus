@@ -1,15 +1,20 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sigap_kampus/core/app_constants.dart';
 import 'package:sigap_kampus/main.dart';
+import 'package:sigap_kampus/models/report_model.dart';
 import 'package:sigap_kampus/models/user_profile.dart';
 import 'package:sigap_kampus/providers/auth_provider.dart';
+import 'package:sigap_kampus/providers/report_provider.dart';
 import 'package:sigap_kampus/repositories/auth_repository.dart';
+import 'package:sigap_kampus/repositories/report_repository.dart';
 import 'package:sigap_kampus/screens/auth_gate.dart';
 import 'package:sigap_kampus/screens/auth_screen.dart';
+import 'package:sigap_kampus/screens/main_shell.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _FakeAuthRepository implements AuthRepository {
@@ -87,9 +92,75 @@ class _FakeAuthRepository implements AuthRepository {
   }
 }
 
-Widget _buildWithAuth(AuthProvider authProvider, Widget child) {
-  return ChangeNotifierProvider<AuthProvider>.value(
-    value: authProvider,
+class _FakeReportRepository extends ReportRepository {
+  @override
+  Future<List<ReportModel>> fetchReports() async => const <ReportModel>[];
+
+  @override
+  Future<String> uploadReportPhoto({
+    required Uint8List bytes,
+    String? userId,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<String> uploadReportPhotoFromPath({
+    required String filePath,
+    String? userId,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ReportModel> createReport({
+    String? userId,
+    required String title,
+    required String description,
+    required String category,
+    required String locationText,
+    double? latitude,
+    double? longitude,
+    required String photoUrl,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ReportModel> updateReportByPelapor({
+    required String reportId,
+    required String title,
+    required String description,
+    required String category,
+    required String locationText,
+    double? latitude,
+    double? longitude,
+    required String photoUrl,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteReport({required String reportId}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ReportModel> updateReportStatusByPetugas({
+    required String reportId,
+    required String status,
+    required String adminNote,
+  }) =>
+      throw UnimplementedError();
+}
+
+Widget _buildWithAuth(
+  AuthProvider authProvider,
+  Widget child, {
+  ReportProvider? reportProvider,
+}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
+      ChangeNotifierProvider<ReportProvider>.value(
+        value: reportProvider ?? ReportProvider(repository: _FakeReportRepository()),
+      ),
+    ],
     child: MaterialApp(home: child),
   );
 }
@@ -302,7 +373,11 @@ void main() {
       await authProvider.initialize();
 
       await tester.pumpWidget(
-        SigapKampusApp(authProvider: authProvider, enableAuthFlow: true),
+        SigapKampusApp(
+          authProvider: authProvider,
+          reportProvider: ReportProvider(repository: _FakeReportRepository()),
+          enableAuthFlow: true,
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -316,11 +391,22 @@ void main() {
         find.widgetWithText(TextFormField, 'Password'),
         'password123',
       );
-      await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
-      await tester.pumpAndSettle();
+
+      final loginButton = find.widgetWithText(FilledButton, 'Masuk');
+      await tester.ensureVisible(loginButton);
+      await tester.tap(loginButton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.byType(AuthScreen), findsNothing);
-      expect(find.text('Selamat datang, Kynan'), findsOneWidget);
+      expect(find.byType(MainShell), findsOneWidget);
+      expect(find.text('Draft Lokal'), findsOneWidget);
+
+      await tester.tap(find.text('Profil & About'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Kynan'), findsOneWidget);
       expect(find.text('Role: Pelapor'), findsOneWidget);
     });
 
@@ -338,10 +424,18 @@ void main() {
       await tester.pumpWidget(_buildWithAuth(authProvider, const AuthGate()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Selamat datang, Pak Budi Sarpras'), findsOneWidget);
+      expect(find.byType(MainShell), findsOneWidget);
+      expect(find.text('Draft Lokal'), findsNothing);
+      await tester.tap(find.text('Profil & About'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pak Budi Sarpras'), findsOneWidget);
       expect(find.text('Role: Petugas'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(OutlinedButton, 'Keluar'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
       await tester.pumpAndSettle();
 
       expect(fakeRepo.logoutCallCount, 1);

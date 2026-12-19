@@ -536,6 +536,10 @@ void main() {
 
       provider.setStatusFilter(AppConstants.statusDiproses);
       expect(provider.filteredReports, hasLength(1));
+      expect(
+        provider.filteredReports.any((report) => report.id == 'rep-1'),
+        isTrue,
+      );
     });
 
     test('clearError dan reset membersihkan state dengan benar', () async {

@@ -134,10 +134,18 @@ class _AuthScreenState extends State<AuthScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(
-                      Icons.shield_outlined,
-                      size: 56,
-                      color: colorScheme.primary,
+                    Center(
+                      child: Image.asset(
+                        'assets/images/logo_sigap.png',
+                        width: 72,
+                        height: 72,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) => Icon(
+                          Icons.shield_outlined,
+                          size: 56,
+                          color: colorScheme.primary,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Text(

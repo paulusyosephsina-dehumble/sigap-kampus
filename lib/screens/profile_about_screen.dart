@@ -29,15 +29,14 @@ class ProfileAboutScreen extends StatelessWidget {
 
   /// Daftar 5 anggota kelompok.
   ///
-  /// Catatan: data NIM dan nama lengkap belum tersedia di repository, sehingga
-  /// sementara menggunakan placeholder berbasis nama PIC pada `docs/TASKS.md`.
-  /// Silakan ganti dengan NIM dan nama lengkap asli sebelum rilis.
+  /// NIM untuk Dhanil (Achmad Dhanil Ahkam) dan Indah (Putu Indah Susanti)
+  /// masih menunggu konfirmasi dari tim sebelum rilis akhir.
   static const List<TeamMember> teamMembers = <TeamMember>[
-    TeamMember(nim: '[Isi NIM 1]', name: 'Yogaa (Isi Nama Lengkap)'),
-    TeamMember(nim: '[Isi NIM 2]', name: 'Kynan (Isi Nama Lengkap)'),
-    TeamMember(nim: '[Isi NIM 3]', name: 'Dhanil (Isi Nama Lengkap)'),
-    TeamMember(nim: '[Isi NIM 4]', name: 'Indah (Isi Nama Lengkap)'),
-    TeamMember(nim: '[Isi NIM 5]', name: 'Ocepz (Isi Nama Lengkap)'),
+    TeamMember(nim: '2415051109', name: 'I Komang Sarasusmita Adi Prayoga'),
+    TeamMember(nim: '2415051040', name: 'Komang Kynan Tristan Amandio'),
+    TeamMember(nim: '[2415051041]', name: 'Achmad Dhanil Ahkam'),
+    TeamMember(nim: '[2415051079]', name: 'Putu Indah Susanti'),
+    TeamMember(nim: '2415051077', name: 'Paulus Yoseph Sina'),
   ];
 
   static const String appDescription =
