@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../models/report_model.dart';
 import '../models/user_profile.dart';
-import '../providers/auth_provider.dart';
 import 'home_screen.dart';
+import 'profile_about_screen.dart';
 
 /// Shell navigasi utama berbasis role (`pelapor` vs `petugas`).
 class MainShell extends StatefulWidget {
@@ -43,7 +42,7 @@ class _MainShellState extends State<MainShell> {
         onReportTap: widget.onReportTap,
       ),
       if (isPelapor) widget.draftScreen ?? const _DraftPlaceholderScreen(),
-      widget.profileScreen ?? _ProfilePlaceholderScreen(user: widget.user),
+      widget.profileScreen ?? ProfileAboutScreen(user: widget.user),
     ];
 
     final navItems = <BottomNavigationBarItem>[
@@ -133,71 +132,6 @@ class _DraftPlaceholderScreen extends StatelessWidget {
                   color: colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProfilePlaceholderScreen extends StatelessWidget {
-  const _ProfilePlaceholderScreen({required this.user});
-
-  final UserProfile user;
-
-  @override
-  Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final roleLabel = user.isPetugas ? 'Petugas' : 'Pelapor';
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profil & About')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                user.isPetugas
-                    ? Icons.admin_panel_settings_outlined
-                    : Icons.verified_user_outlined,
-                size: 56,
-                color: colorScheme.primary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                user.fullName,
-                style: theme.textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                user.email,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              Chip(label: Text('Role: $roleLabel')),
-              const SizedBox(height: 16),
-              Text(
-                'Informasi lengkap aplikasi dan tim pengembang akan ditambahkan pada tahap T12.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
-                onPressed: auth.isLoading ? null : () => auth.logout(),
-                icon: const Icon(Icons.logout),
-                label: const Text('Keluar'),
               ),
             ],
           ),
